@@ -57,7 +57,10 @@ class GestureClassifier(
         val pinkyTip = landmarks[HandLandmarkerEngine.LANDMARK_PINKY_TIP]
         val pinkyMcp = landmarks[HandLandmarkerEngine.LANDMARK_PINKY_MCP]
 
-        val pinchDist = distance(thumbTip, indexTip)
+        val rawPinchDist = distance(thumbTip, indexTip)
+        val palmSize = distance(wrist, middleMcp).coerceAtLeast(0.08f)
+        // Scale-invariant pinch ratio normalized by palm size (0.25f reference palm)
+        val pinchDist = rawPinchDist * (0.25f / palmSize)
 
         val indexExtended = distance(wrist, indexTip) > distance(wrist, indexPip) * 1.12f
         val middleExtended = distance(wrist, middleTip) > distance(wrist, middleMcp) * 1.25f
