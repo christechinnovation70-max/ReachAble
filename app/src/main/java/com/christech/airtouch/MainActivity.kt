@@ -32,6 +32,7 @@ import com.christech.airtouch.ui.screens.PrivacyAboutScreen
 import com.christech.airtouch.ui.screens.SensitivityScreen
 import com.christech.airtouch.ui.screens.SplashScreen
 import com.christech.airtouch.ui.screens.TroubleshootingScreen
+import com.christech.airtouch.ui.screens.UserGuideScreen
 import com.christech.airtouch.ui.theme.AccentCyan
 import com.christech.airtouch.ui.theme.AccentTeal
 import com.christech.airtouch.ui.theme.ChristechAirTouchTheme
@@ -158,6 +159,9 @@ fun AirTouchApp(viewModel: AirTouchViewModel) {
                     onSelectProfile = { viewModel.updatePerformanceProfile(it) },
                     onBack = { navController.popBackStack() }
                 )
+            }
+            composable("user_guide") {
+                UserGuideScreen(onBack = { navController.popBackStack() })
             }
             composable("troubleshooting") {
                 TroubleshootingScreen(onBack = { navController.popBackStack() })

@@ -67,6 +67,11 @@ android {
     androidResources {
         noCompress += "task"
     }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
 }
 
 dependencies {

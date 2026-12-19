@@ -209,6 +209,51 @@ fun PerformanceMonitorScreen(
 }
 
 @Composable
+fun UserGuideScreen(onBack: () -> Unit) {
+    Scaffold(
+        containerColor = BgDark,
+        topBar = { AirTouchTopBar(title = "User Guide & Gestures", onBack = onBack) }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AirTouchCard {
+                Text("1. The ~5 cm Air Zone", fontWeight = FontWeight.Bold, color = AccentCyan)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    "Hold your hand approximately 5 cm above the front-facing camera in even lighting. Run Guided Calibration once to match your natural hand size and reach.",
+                    color = TextSecondary
+                )
+            }
+            AirTouchCard {
+                Text("2. Core Gestures", fontWeight = FontWeight.Bold, color = AccentCyan)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text("• POINT (Index Finger): Move the virtual cursor. In Scroll Mode, move your finger up/down to scroll.", color = TextPrimary)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("• PINCH (Thumb + Index Tip): Tap / click at the cursor position. The cursor locks briefly during pinch to prevent mis-clicks.", color = TextPrimary)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("• OPEN HAND (All Fingers Extended): Triggers your configured action (default: Back Navigation).", color = TextPrimary)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("• FIST (Closed Hand): Triggers your configured action (default: Pause / Resume).", color = TextPrimary)
+            }
+            AirTouchCard {
+                Text("3. Android 13+ Accessibility Setup", fontWeight = FontWeight.Bold, color = AccentCyan)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    "If Accessibility is grayed out on a sideloaded APK: tap 'Open App Info' in Accessibility Setup → tap ⋮ (top-right) → 'Allow restricted settings' → then enable 'CHRISTECH AIRTOUCH Control' in Accessibility.",
+                    color = TextSecondary
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun TroubleshootingScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = BgDark,
