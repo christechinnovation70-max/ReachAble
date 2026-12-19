@@ -156,6 +156,9 @@ fun DashboardScreen(
                     OutlinedButton(onClick = { onNavigate("accessibility_setup") }, modifier = Modifier.fillMaxWidth()) {
                         Text("Accessibility Setup")
                     }
+                    OutlinedButton(onClick = { onNavigate("user_guide") }, modifier = Modifier.fillMaxWidth()) {
+                        Text("User Guide & Gestures (README)")
+                    }
                     OutlinedButton(onClick = { onNavigate("troubleshooting") }, modifier = Modifier.fillMaxWidth()) {
                         Text("Troubleshooting")
                     }
