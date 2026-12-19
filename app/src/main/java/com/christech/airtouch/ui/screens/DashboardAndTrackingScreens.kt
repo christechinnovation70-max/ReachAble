@@ -135,6 +135,25 @@ fun DashboardScreen(
             }
 
             AirTouchCard {
+                Text("Quick Use-Case Presets", fontWeight = FontWeight.SemiBold, color = AccentCyan)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { onApplyPreset(1.2f, 0.30f, 1.6f) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Reading") }
+                    OutlinedButton(
+                        onClick = { onApplyPreset(1.6f, 0.40f, 1.4f) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Kitchen") }
+                    OutlinedButton(
+                        onClick = { onApplyPreset(1.0f, 0.25f, 1.0f) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Precision") }
+                }
+            }
+
+            AirTouchCard {
                 Text("Controls & Tools", fontWeight = FontWeight.SemiBold, color = TextPrimary)
                 Spacer(modifier = Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

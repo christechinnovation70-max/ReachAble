@@ -114,6 +114,7 @@ fun AirTouchApp(viewModel: AirTouchViewModel) {
                     onToggleScrollMode = { viewModel.toggleScrollMode() },
                     onEmergencyStop = { viewModel.triggerEmergencyStop() },
                     onClearEmergencyStop = { viewModel.clearEmergencyStop() },
+                    onApplyPreset = { c, s, sc -> viewModel.updateSensitivity(c, s, sc) },
                     onNavigate = { route -> navController.navigate(route) }
                 )
             }
