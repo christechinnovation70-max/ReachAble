@@ -35,6 +35,7 @@ data class HandTrackingState(
 class HandLandmarkerEngine(private val context: Context) {
 
     private var handLandmarker: HandLandmarker? = null
+    private val openCvPreprocessor = OpenCvPreprocessor()
     private var reusableBitmap: Bitmap? = null
     private var reusableRotatedBitmap: Bitmap? = null
     private val transformMatrix = Matrix()
@@ -60,6 +61,7 @@ class HandLandmarkerEngine(private val context: Context) {
     }
 
     fun initialize() {
+        openCvPreprocessor.initialize()
         if (handLandmarker != null) return
         try {
             val baseOptions = BaseOptions.builder()
@@ -92,6 +94,7 @@ class HandLandmarkerEngine(private val context: Context) {
 
         try {
             val bitmap = imageProxyToRotatedMirroredBitmap(imageProxy)
+            openCvPreprocessor.enhanceInPlace(bitmap)
             val mpImage = BitmapImageBuilder(bitmap).build()
             val result: HandLandmarkerResult = landmarker.detect(mpImage)
             val inferenceMs = (System.nanoTime() - startNs) / 1_000_000L
@@ -173,6 +176,7 @@ class HandLandmarkerEngine(private val context: Context) {
     }
 
     fun close() {
+        openCvPreprocessor.release()
         handLandmarker?.close()
         handLandmarker = null
         reusableBitmap?.recycle()

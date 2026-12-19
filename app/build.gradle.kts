@@ -97,6 +97,9 @@ dependencies {
     // MediaPipe Hand Landmarker
     implementation(libs.mediapipe.tasks.vision)
 
+    // OpenCV for Android
+    implementation(libs.opencv)
+
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
