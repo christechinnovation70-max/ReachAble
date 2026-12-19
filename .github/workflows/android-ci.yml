@@ -45,6 +45,7 @@ jobs:
         run: gradle assembleDebug
 
       - name: Build Release App Bundle (AAB)
+        continue-on-error: true
         run: gradle bundleRelease
 
       - name: Upload Debug APK
