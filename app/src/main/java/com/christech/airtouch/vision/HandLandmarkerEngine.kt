@@ -61,7 +61,6 @@ class HandLandmarkerEngine(private val context: Context) {
     }
 
     fun initialize() {
-        openCvPreprocessor.initialize()
         if (handLandmarker != null) return
         try {
             val baseOptions = BaseOptions.builder()
@@ -176,7 +175,6 @@ class HandLandmarkerEngine(private val context: Context) {
     }
 
     fun close() {
-        openCvPreprocessor.release()
         handLandmarker?.close()
         handLandmarker = null
         reusableBitmap?.recycle()
