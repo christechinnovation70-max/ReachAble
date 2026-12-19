@@ -2,6 +2,7 @@ package com.christech.airtouch.vision
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
 import com.google.mediapipe.framework.image.BitmapImageBuilder
@@ -35,6 +36,8 @@ class HandLandmarkerEngine(private val context: Context) {
 
     private var handLandmarker: HandLandmarker? = null
     private var reusableBitmap: Bitmap? = null
+    private var reusableRotatedBitmap: Bitmap? = null
+    private val transformMatrix = Matrix()
     private var lastDetectionTimeMs: Long = 0L
 
     private val _state = MutableStateFlow(HandTrackingState())
@@ -147,12 +150,26 @@ class HandLandmarkerEngine(private val context: Context) {
             }
         baseBitmap.copyPixelsFromBuffer(buffer)
 
-        val matrix = Matrix().apply {
-            postRotate(imageProxy.imageInfo.rotationDegrees.toFloat())
-            // Mirror horizontally for natural front-camera interaction
-            postScale(-1f, 1f)
+        val rotation = imageProxy.imageInfo.rotationDegrees
+        val targetWidth = if (rotation == 90 || rotation == 270) height else width
+        val targetHeight = if (rotation == 90 || rotation == 270) width else height
+
+        val outBitmap = reusableRotatedBitmap?.takeIf {
+            it.width == targetWidth && it.height == targetHeight
+        } ?: Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888).also {
+            reusableRotatedBitmap = it
         }
-        return Bitmap.createBitmap(baseBitmap, 0, 0, width, height, matrix, false)
+
+        transformMatrix.reset()
+        transformMatrix.postTranslate(-width / 2f, -height / 2f)
+        transformMatrix.postRotate(rotation.toFloat())
+        // Mirror horizontally for natural front-camera interaction
+        transformMatrix.postScale(-1f, 1f)
+        transformMatrix.postTranslate(targetWidth / 2f, targetHeight / 2f)
+
+        val canvas = Canvas(outBitmap)
+        canvas.drawBitmap(baseBitmap, transformMatrix, null)
+        return outBitmap
     }
 
     fun close() {
@@ -160,6 +177,8 @@ class HandLandmarkerEngine(private val context: Context) {
         handLandmarker = null
         reusableBitmap?.recycle()
         reusableBitmap = null
+        reusableRotatedBitmap?.recycle()
+        reusableRotatedBitmap = null
         _state.value = HandTrackingState()
     }
 }

@@ -20,8 +20,10 @@ data class VirtualCursorState(
 class CursorController(
     private val mapper: CoordinateMapper = CoordinateMapper()
 ) {
-    private var smoothedX: Float? = null
-    private var smoothedY: Float? = null
+    private val filterX = OneEuroFilter(minCutoff = 1.2f, beta = 0.015f)
+    private val filterY = OneEuroFilter(minCutoff = 1.2f, beta = 0.015f)
+    private var lastX: Float? = null
+    private var lastY: Float? = null
     private var lastScrollY: Float? = null
 
     fun updateCursor(
@@ -33,13 +35,14 @@ class CursorController(
         settings: AirTouchSettings,
         gesture: AirGesture,
         isPaused: Boolean,
-        isScrollMode: Boolean
+        isScrollMode: Boolean,
+        nowMs: Long = System.currentTimeMillis()
     ): Pair<VirtualCursorState, Float?> {
         if (normalizedX == null || normalizedY == null || isPaused) {
             lastScrollY = null
             return VirtualCursorState(
-                x = smoothedX ?: (screenWidth / 2f),
-                y = smoothedY ?: (screenHeight / 2f),
+                x = lastX ?: (screenWidth / 2f),
+                y = lastY ?: (screenHeight / 2f),
                 isVisible = false,
                 isPaused = isPaused,
                 isScrollMode = isScrollMode,
@@ -48,22 +51,30 @@ class CursorController(
             ) to null
         }
 
-        val target: ScreenPoint = mapper.mapToScreen(
-            normalizedX = normalizedX,
-            normalizedY = normalizedY,
-            screenWidth = screenWidth,
-            screenHeight = screenHeight,
-            calibration = settings.calibration,
-            sensitivity = settings.cursorSensitivity
-        )
-
-        val alpha = settings.cursorSmoothing.coerceIn(0.05f, 0.95f)
-        val prevX = smoothedX
-        val prevY = smoothedY
-        val nextX = if (prevX == null) target.x else prevX + alpha * (target.x - prevX)
-        val nextY = if (prevY == null) target.y else prevY + alpha * (target.y - prevY)
-        smoothedX = nextX
-        smoothedY = nextY
+        // Anchor cursor position during PINCH to prevent fingertip shift from causing mis-clicks
+        val nextX: Float
+        val nextY: Float
+        if (gesture == AirGesture.PINCH && lastX != null && lastY != null) {
+            nextX = lastX!!
+            nextY = lastY!!
+        } else {
+            val target: ScreenPoint = mapper.mapToScreen(
+                normalizedX = normalizedX,
+                normalizedY = normalizedY,
+                screenWidth = screenWidth,
+                screenHeight = screenHeight,
+                calibration = settings.calibration,
+                sensitivity = settings.cursorSensitivity
+            )
+            // Blend One-Euro Filter with user's smoothing preference
+            val euroX = filterX.filter(target.x, nowMs)
+            val euroY = filterY.filter(target.y, nowMs)
+            val alpha = settings.cursorSmoothing.coerceIn(0.15f, 1.0f)
+            nextX = if (lastX == null) euroX else lastX!! + alpha * (euroX - lastX!!)
+            nextY = if (lastY == null) euroY else lastY!! + alpha * (euroY - lastY!!)
+            lastX = nextX
+            lastY = nextY
+        }
 
         var scrollDeltaY: Float? = null
         if (isScrollMode && gesture == AirGesture.POINT) {
@@ -98,8 +109,10 @@ class CursorController(
     }
 
     fun reset() {
-        smoothedX = null
-        smoothedY = null
+        filterX.reset()
+        filterY.reset()
+        lastX = null
+        lastY = null
         lastScrollY = null
     }
 }
