@@ -21,7 +21,6 @@ class OpenCvPreprocessor {
 
     private var rgbaMat: Mat? = null
     private var labMat: Mat? = null
-    private var labChannels: MutableList<Mat>? = null
     private var clahe: CLAHE? = null
 
     fun initialize(): Boolean {
@@ -48,13 +47,12 @@ class OpenCvPreprocessor {
 
         val rgba = rgbaMat ?: Mat().also { rgbaMat = it }
         val lab = labMat ?: Mat().also { labMat = it }
-        val channels = labChannels ?: mutableListOf<Mat>().also { labChannels = it }
+        val channels = ArrayList<Mat>(3)
 
         Utils.bitmapToMat(bitmap, rgba)
         Imgproc.cvtColor(rgba, lab, Imgproc.COLOR_RGBA2RGB)
         Imgproc.cvtColor(lab, lab, Imgproc.COLOR_RGB2Lab)
 
-        channels.clear()
         Core.split(lab, channels)
         if (channels.isNotEmpty()) {
             claheInstance.apply(channels[0], channels[0])
@@ -63,8 +61,9 @@ class OpenCvPreprocessor {
             Imgproc.cvtColor(lab, rgba, Imgproc.COLOR_RGB2RGBA)
             Utils.matToBitmap(rgba, bitmap)
         }
-        channels.forEach { it.release() }
-        channels.clear()
+        for (ch in channels) {
+            ch.release()
+        }
     }
 
     fun release() {
@@ -72,8 +71,6 @@ class OpenCvPreprocessor {
         rgbaMat = null
         labMat?.release()
         labMat = null
-        labChannels?.forEach { it.release() }
-        labChannels = null
         clahe = null
         isInitialized = false
     }
