@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">CHRISTECH AIRTOUCH</string>
+    <string name="accessibility_service_label">CHRISTECH AIRTOUCH Control</string>
+    <string name="accessibility_service_description">Enables touchless tap, scroll, and back navigation using mid-air hand gestures tracked locally via the front camera. No camera data is recorded or uploaded.</string>
+</resources>
