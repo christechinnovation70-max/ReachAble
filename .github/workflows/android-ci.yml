@@ -38,11 +38,23 @@ jobs:
       - name: Run Unit Tests
         run: gradle testDebugUnitTest
 
+      - name: Run Android Lint
+        run: gradle lintDebug
+
       - name: Build Debug APK
         run: gradle assembleDebug
+
+      - name: Build Release App Bundle (AAB)
+        run: gradle bundleRelease
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: christech-airtouch-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: christech-airtouch-release-aab
+          path: app/build/outputs/bundle/release/*.aab
